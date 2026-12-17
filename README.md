@@ -1,8 +1,10 @@
+<p align="center"><img src="images/icon.svg" alt="Research Copilot 访研搭档品牌图标" width="72"></p>
+
 # Research Copilot 访研搭档｜可追溯证据的 AI 用户研究工作台
 
-**Research Copilot（访研搭档）** 是一个面向用户研究员、UX 研究员和产品经理的证据可追溯用户研究工作台原型。项目支持研究设计、CSV 与文本资料导入、主客观材料区分、证据定位、候选洞察编辑、人工确认、产品机会和研究报告，并可选择接入 DeepSeek 进行围绕当前证据的多轮对话。
+**Research Copilot（访研搭档）** 是一个面向用户研究员、UX 研究员和产品经理的证据可追溯用户研究工作台原型。项目支持研究设计、CSV 与文本资料导入、主客观材料区分、证据定位、候选洞察编辑、人工确认、产品机会和研究报告，并可选择接入 DeepSeek 进行围绕当前证据的多轮对话。工作区支持 JSON 导入与导出，研究报告可下载为 Markdown。
 
-**English:** Research Copilot is an evidence-backed user research workspace prototype for UX researchers and product managers. It supports CSV and text import, evidence-linked insights, human review, optional DeepSeek chat, and browser-local persistence. Its public demo uses simulated records and offline guidance rather than live AI analysis.
+**English:** Research Copilot is an evidence-backed user research workspace prototype for UX researchers and product managers. It supports CSV and text import, evidence-linked insights, human review, optional DeepSeek chat, JSON workspace backup and restore, and Markdown report export. Its public demo uses simulated records and offline guidance rather than live AI analysis.
 
 **[体验公开离线工作台](https://yyyyskbfxx.github.io/AI-Demo/research.html)** · **[阅读完整产品案例](https://yyyyskbfxx.github.io/AI-Demo/research-project.html)** · **[查看模拟研究材料](docs/sample-research/)**
 
@@ -18,7 +20,7 @@
 | 核心机制 | 支持与相反证据、候选/确认/暂缓/驳回状态、人工编辑与报告汇总 |
 | 技术栈 | 原生 HTML、CSS、JavaScript、Node.js 18+ |
 | 可选模型 | 火山方舟 DeepSeek，通过服务端 `/api/research-chat` 调用 |
-| 本地保存 | 当前浏览器的 `localStorage` |
+| 本地保存 | 当前浏览器的 `localStorage`，支持 JSON 工作区备份与恢复 |
 | 内置示例 | 6 位虚构参与者、24 条模拟记录 |
 
 ## 为什么选择证据驱动的工作流
@@ -84,11 +86,17 @@
 
 <p align="center"><a href="images/analysis-workspace.png"><img src="images/analysis-workspace.png" alt="Research Copilot 分析工作区并排显示研究材料、证据洞察和 AI 对话" width="780"></a></p>
 
+## 工作区备份与报告导出
+
+“研究设计”页提供工作区导入与导出：JSON 备份包含研究方案、资料、洞察、产品机会、对话和报告。导入前会校验文件格式并要求确认，因为恢复备份会替换当前工作区。
+
+“结论与报告”页除复制报告外，还可以将当前可编辑报告下载为 `.md` 文件。备份和下载均由浏览器本地完成，不需要新增服务端存储。
+
 ## 快速开始
 
 ### 离线体验
 
-直接用浏览器打开 `docs/index.html`，或访问[公开离线工作台](https://yyyyskbfxx.github.io/AI-Demo/research.html)。工作区保存在当前浏览器中；清理站点数据会删除本地工作区。
+直接用浏览器打开 `docs/index.html`，或访问[公开离线工作台](https://yyyyskbfxx.github.io/AI-Demo/research.html)。工作区保存在当前浏览器中；清理站点数据会删除本地工作区，建议定期导出 JSON 备份。
 
 ### 运行可选模型对话
 
@@ -132,9 +140,9 @@ HOST=127.0.0.1
 
 支持 CSV 文件，以及 TXT 或逐行粘贴文本。CSV 提供字段映射；文本可按行导入，并识别简单的参与者编号前缀。
 
-### 工作区保存在哪里？
+### 工作区保存在哪里？如何备份？
 
-工作区保存在当前浏览器的 `localStorage`，没有账号同步或服务端项目数据库。公开演示不要放入敏感或真实受访者资料。
+工作区默认保存在当前浏览器的 `localStorage`，没有账号同步或服务端项目数据库。可在“研究设计”页导出 JSON 备份，并在之后导入恢复；报告可单独下载为 Markdown。公开演示不要放入敏感或真实受访者资料。
 
 ### 模型可以直接改写洞察吗？
 

@@ -32,6 +32,19 @@ function demoState(){return {plan:{topic:'手机端 AI 助手的每日资讯推�
 let state;try{state=JSON.parse(localStorage.getItem(STORE))||demoState()}catch{state=demoState()}
 let draft=null, highlighted=null, pendingSuggestion=null;
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
+function downloadText(filename,content,type){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const link=document.createElement('a');link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function dateStamp(){return new Date().toISOString().slice(0,10)}
+function parseWorkspace(raw){
+  const data=JSON.parse(raw),workspace=data?.workspace;
+  if(data?.format!=='research-copilot-workspace'||data.version!==1||!workspace)throw new Error('不是有效的 Research Copilot 工作区备份');
+  const arrays=['sources','records','insights','opportunities','chat'];
+  if(!workspace.plan||typeof workspace.plan!=='object'||arrays.some(key=>!Array.isArray(workspace[key])))throw new Error('备份缺少必要的工作区字段');
+  return structuredClone(workspace);
+}
 function showTab(name){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.tab-panel').forEach(p=>p.hidden=p.id!==name);}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function bindPlan(){const fields={topic:'#plan-topic',purpose:'#plan-purpose',sample:'#plan-sample',dimensions:'#plan-dimensions',output:'#plan-output'};for(const [key,selector] of Object.entries(fields)){const el=$(selector);el.value=state.plan[key]||'';el.oninput=()=>{state.plan[key]=el.value;save()}}}
@@ -72,6 +85,17 @@ function previewSuggestion(id){const m=state.chat.find(v=>v.id===id),x=selectedI
 async function sendChat(question){const x=selectedInsight(),history=state.chat.slice(-8).filter(m=>m.insightId===x?.id).map(m=>({role:m.role,content:m.content}));state.chat.push({id:uid('M'),role:'user',content:question,insightId:x?.id});save();renderChat();let answer,mode='demo';try{if(location.protocol==='file:'||location.hostname.endsWith('github.io')){answer=offlineAnswer(question,x)}else{const response=await fetch('/api/research-chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question,insight:x,records:state.records.filter(r=>[...(x?.support||[]),...(x?.counter||[])].includes(r.id)).map(r=>({id:r.id,participant:r.participant,type:r.type,feature:r.feature,task:r.task,metric:r.metric,value:r.value,content:r.content})),history})});const data=await response.json();if(!response.ok){answer={content:`模型连接失败：${data.error||`接口返回 ${response.status}`}。请检查服务端的 API Key、接口地址和模型名。`};mode='error'}else if(data.mode==='live'){answer={content:data.content,suggestion:'interpretation'};mode='live'}}}catch{answer={content:'无法连接本地模型服务。请确认服务仍在运行，然后重试。'};mode='error'}if(!answer)answer=offlineAnswer(question,x);$('#chat-mode').textContent=mode==='live'?'模型对话':mode==='error'?'连接失败':'离线引导';state.chat.push({id:uid('M'),role:'assistant',content:answer.content,suggestion:answer.suggestion||'',insightId:x?.id});save();renderChat()}
 $('#chat-form').onsubmit=async(e)=>{e.preventDefault();const v=$('#chat-input').value.trim();if(!v)return;$('#chat-input').value='';await sendChat(v)};document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>sendChat(b.dataset.prompt));
 $('#build-report').onclick=()=>{const confirmed=state.insights.filter(x=>x.status==='confirmed'),kept=state.opportunities.filter(x=>x.status==='kept');state.report=`研究项目：${state.plan.topic||'未命名研究'}\n\n研究目的\n${state.plan.purpose||'待填写'}\n\n材料范围\n${state.sources.map(s=>`${s.name}（${s.type==='objective'?'客观':'主观'}，${s.count} 条）`).join('；')||'尚无材料'}\n\n研究者确认的洞察\n${confirmed.map((x,i)=>`${i+1}. ${x.title}\n观察：${x.observation}\n解释：${x.interpretation}\n依据：${x.support.join('、')||'待补'}\n不同案例：${x.counter.join('、')||'无'}\n范围：${x.limits}`).join('\n\n')||'尚无已确认洞察'}\n\n保留的产品机会\n${kept.map((o,i)=>`${i+1}. ${o.title}\n方向：${o.direction}\n待验证：${o.question}\n关联洞察：${o.insightId}`).join('\n\n')||'尚无已保留机会'}\n\n后续判断\n准入数字与判定规则尚未设定；请结合研究设计和业务要求补充。`;$('#report-output').value=state.report;save()};$('#report-output').oninput=e=>{state.report=e.target.value;save()};$('#copy-report').onclick=()=>navigator.clipboard.writeText($('#report-output').value);
+$('#export-workspace').onclick=()=>{const backup={format:'research-copilot-workspace',version:1,exportedAt:new Date().toISOString(),workspace:state};downloadText(`research-copilot-workspace-${dateStamp()}.json`,JSON.stringify(backup,null,2),'application/json;charset=utf-8')};
+$('#import-workspace').onclick=()=>$('#workspace-file').click();
+$('#workspace-file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const imported=parseWorkspace(await file.text());
+    if(!confirm('导入会替换当前工作区。建议先导出备份，确定继续吗？'))return;
+    state=imported;save();renderAll();showTab('plan');alert('工作区导入成功。');
+  }catch(error){alert(`无法导入工作区：${error.message}`)}finally{e.target.value=''}
+};
+$('#download-report').onclick=()=>{const report=$('#report-output').value.trim();if(!report)return alert('请先汇总或填写报告');downloadText(`research-report-${dateStamp()}.md`,report,'text/markdown;charset=utf-8')};
 function renderAll(){bindPlan();renderSources();renderMaterials();renderInsights();renderOpportunities();renderChat();$('#report-output').value=state.report||''}
 renderAll();
 
