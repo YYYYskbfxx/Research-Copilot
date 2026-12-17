@@ -13,7 +13,7 @@ try {
   }
 } catch {}
 
-const mime = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.csv':'text/csv; charset=utf-8'};
+const mime = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.csv':'text/csv; charset=utf-8'};
 const rules = '你是用户研究工作台里的研究对话助手。仅根据当前洞察和所给记录多轮讨论。严格区分原始记录、分析解释和待验证猜测；引用记录时写出记录 ID，不编造参与者或数值。主观的“不信任”不能写成实际数据错误。指出不同案例和证据不足。产品机会仅作为候选方向，最终判断由研究者做。用中文简洁回答，不输出可识别个人信息。';
 
 async function answer(body) {

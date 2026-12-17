@@ -2,11 +2,11 @@
 
 # Research Copilot 访研搭档｜可追溯证据的 AI 用户研究工作台
 
-**Research Copilot（访研搭档）** 是一个面向用户研究员、UX 研究员和产品经理的证据可追溯用户研究工作台原型。项目支持研究设计、CSV 与文本资料导入、主客观材料区分、证据定位、候选洞察编辑、人工确认、产品机会和研究报告，并可选择接入 DeepSeek 进行围绕当前证据的多轮对话。工作区支持 JSON 导入与导出，研究报告可下载为 Markdown。
+<strong>Research Copilot（访研搭档）</strong> 是一个面向用户研究员、UX 研究员和产品经理的证据可追溯用户研究工作台原型。项目支持研究设计、CSV 与文本资料导入、主客观材料区分、证据定位、候选洞察编辑、人工确认、产品机会和研究报告，并可选择接入 DeepSeek 进行围绕当前证据的多轮对话。工作区支持 JSON 导入与导出，研究报告可下载为 Markdown。
 
-**English:** Research Copilot is an evidence-backed user research workspace prototype for UX researchers and product managers. It supports CSV and text import, evidence-linked insights, human review, optional DeepSeek chat, JSON workspace backup and restore, and Markdown report export. Its public demo uses simulated records and offline guidance rather than live AI analysis.
+<strong>English:</strong> Research Copilot is an evidence-backed user research workspace prototype for UX researchers and product managers. It supports CSV and text import, evidence-linked insights, human review, optional DeepSeek chat, JSON workspace backup and restore, and Markdown report export. Its public demo uses simulated records and offline guidance rather than live AI analysis.
 
-**[体验公开离线工作台](https://yyyyskbfxx.github.io/AI-Demo/research.html)** · **[阅读完整产品案例](https://yyyyskbfxx.github.io/AI-Demo/research-project.html)** · **[查看模拟研究材料](docs/sample-research/)**
+<strong>[体验公开离线工作台](https://yyyyskbfxx.github.io/AI-Demo/research.html)</strong> · <strong>[阅读完整产品案例](https://yyyyskbfxx.github.io/AI-Demo/research-project.html)</strong> · <strong>[查看模拟研究材料](docs/sample-research/)</strong>
 
 > 项目状态：可运行的用户研究交互原型，不是自动完成研究结论的生产级工具。README 更新于 2026-12-17。
 
@@ -22,6 +22,12 @@
 | 可选模型 | 火山方舟 DeepSeek，通过服务端 `/api/research-chat` 调用 |
 | 本地保存 | 当前浏览器的 `localStorage`，支持 JSON 工作区备份与恢复 |
 | 内置示例 | 6 位虚构参与者、24 条模拟记录 |
+
+## Three.js 动态证据网络
+
+页头使用本地打包的 Three.js 0.187.0 展示动态证据网络：研究记录节点连接到洞察中心，光点沿证据路径移动，指针视差用于增强空间感。资料导入、证据编辑和报告流程仍保留 DOM 交互。
+
+场景遵循 `prefers-reduced-motion`，WebGL 不可用时自动隐藏，不影响任何研究功能。Three.js MIT 许可证见 [`docs/vendor/THREE-LICENSE.txt`](docs/vendor/THREE-LICENSE.txt)。
 
 ## 为什么选择证据驱动的工作流
 
@@ -100,7 +106,7 @@
 
 ### 运行可选模型对话
 
-需要 **Node.js 18 或更高版本**，项目无第三方运行依赖。
+需要 <strong>Node.js 18 或更高版本</strong>。不需要执行 `npm install`，Three.js 已随仓库本地打包。
 
 ```bash
 git clone https://github.com/YYYYskbfxx/Research-Copilot.git
@@ -121,7 +127,7 @@ HOST=127.0.0.1
 
 打开 `http://127.0.0.1:5196`。如果账号使用其他模型，请填写控制台提供的准确模型 ID。使用系统代理的 Node 24 环境可先设置 `NODE_USE_ENV_PROXY=1`。
 
-**不要提交 `.env`。** GitHub Pages 只能运行离线页面，不能调用本机 Node API。模型对话会把当前洞察及关联记录发送给所配置的模型服务，请勿在公开演示中输入真实访谈、个人数据或企业内部资料。
+<strong>不要提交 `.env`。</strong> GitHub Pages 只能运行离线页面，不能调用本机 Node API。模型对话会把当前洞察及关联记录发送给所配置的模型服务，请勿在公开演示中输入真实访谈、个人数据或企业内部资料。
 
 ## 源码与模拟材料
 
